@@ -9,7 +9,8 @@
   body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;color:var(--ink);line-height:1.42;font-size:14.5px}
   a{color:var(--blue);text-decoration:none}
   .page{max-width:800px;margin:0 auto;padding:0 18px 30px}
-  header{background:var(--navy);color:#fff;padding:20px 18px 14px;margin:0 -18px}
+  header{background:var(--navy);color:#fff;padding:20px 18px 14px;margin:0 -18px;display:flex;gap:14px;align-items:center}
+  header img{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#fff;flex:none}
   h1{margin:0;font-size:27px}
   h1 .sub{font-size:13.5px;color:#bcd0e8;font-weight:500}
   .tagline{margin-top:6px;font-size:15px}
@@ -32,8 +33,11 @@
 <body>
 <div class="page">
   <header>
-    <h1>Freeman Hui <span class="sub">Hong Kong · AI Director, SCMP · MPhil, CUHK</span></h1>
-    <div class="tagline">Machine learning for neural &amp; biological systems — rigorous measurement of representations, from cortical populations to single-cell atlases.</div>
+    <img src="profile-photo.jpg" alt="Freeman Hui">
+    <div>
+      <h1>Freeman Hui <span class="sub">Hong Kong · AI Director, SCMP · MPhil, CUHK</span></h1>
+      <div class="tagline">Machine learning for neural &amp; biological systems — rigorous measurement of representations, from cortical populations to single-cell atlases.</div>
+    </div>
   </header>
   <div class="strip"><b>NeurIPS 2026 · Sydney, 6–13 Dec</b> — NeurReps poster #46, Fri 11 Dec, ICC Sydney Hall 4 · <b>Open to research roles &amp; collaborations in AI × life science</b></div>
 
