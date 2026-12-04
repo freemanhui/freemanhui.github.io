@@ -19,6 +19,10 @@
   header .wrap{padding-bottom:0}
   .id{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
   .id img{width:104px;height:104px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:#fff}
+  .id-text{flex:1}
+  .qr{margin-left:auto;text-align:center;color:#bcd0e8;font-size:12px;font-weight:600}
+  .qr img{width:88px;height:88px;border-radius:8px;border:0;display:block;margin:0 auto 4px}
+  .qr:hover{text-decoration:none;color:#fff}
   h1{margin:0;font-size:34px;letter-spacing:.2px}
   h1 .zh{font-size:19px;color:#bcd0e8;font-weight:500}
   .affil{color:#bcd0e8;margin-top:4px;font-size:15px}
@@ -40,8 +44,6 @@
   .contact{font-size:15.5px}
   .contact div{margin-bottom:6px}
   footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;color:var(--grey);font-size:13px}
-  .btn{display:inline-block;background:var(--navy);color:#fff;padding:8px 16px;border-radius:8px;font-weight:600;font-size:14.5px}
-  .btn:hover{background:var(--teal);text-decoration:none}
 </style>
 </head>
 <body>
@@ -50,10 +52,11 @@
   <div class="wrap">
     <div class="id">
       <img src="profile-photo.jpg" alt="Freeman Hui">
-      <div>
+      <div class="id-text">
         <h1>Freeman Hui <span class="zh">許紹農</span></h1>
         <div class="affil">Hong Kong · AI Director, SCMP · MPhil in Information Engineering, CUHK</div>
       </div>
+      <a class="qr" href="https://www.linkedin.com/in/freemanhui" title="LinkedIn"><img src="linkedin-qr.png" alt="LinkedIn QR code"><span>LinkedIn</span></a>
     </div>
     <p class="tagline">Machine learning for neural &amp; biological systems — rigorous measurement of representations, from cortical populations to single-cell atlases.</p>
   </div>
@@ -66,8 +69,6 @@
   <h2>About</h2>
   <p>I work on <b>AI for Science</b> — using AI to do science, and doing the science needed to trust what it says. As AI Director at SCMP, I lead AI strategy and implementation, putting generative AI into daily editorial production. Before that, I brought AI and AIoT to local industry at FLAIR; led the team deploying CNN models inside a robotic colonoscope that reached clinical-trial stage at NISI; and co-founded Haalthy, an AI platform for lung-cancer patients. Earlier: R&amp;D at Nokia and Microsoft. MPhil in Information Engineering, CUHK.</p>
   <p>My research starts from one discipline: representations — in brains, cells and machines — should be <b>measured before they are believed</b>. I work on measurement guards for subspace claims in neural data; geometric and topological machine learning for trajectories and dynamics, from protein folding to cyclone paths; higher-order interactions in cancer co-mutation, beyond pairwise prediction; and a <i>C. elegans</i> virtual-cell programme — single-cell atlases and perturbation analysis — alongside work on small-RNA inheritance. The conviction running through it is the one behind AI for Science: the coming decade’s science belongs to people who can frame the question, build the model and design the analysis with AI in the loop — and who keep measurement as the guardrail that keeps the loop honest.</p>
-  <p><a class="btn" href="brief.html">One-page research brief (printable) →</a></p>
-
   <h2>Research</h2>
 
   <div class="card">
