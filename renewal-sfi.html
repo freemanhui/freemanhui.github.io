@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seeing the Swirl — Renewal-SFI, an interactive explainer</title>
+<style>
+:root{
+  --bg:#050812; --panel:rgba(16,22,46,.72); --panel2:rgba(10,14,32,.78);
+  --line:rgba(140,170,255,.14); --line2:rgba(140,170,255,.26);
+  --text:#e7ecff; --muted:#93a0c4; --dim:#5f6b8f;
+  --teal:#2ef2c9; --blue:#5b8cff; --magenta:#ff4fd8; --orange:#ff8a3d;
+  --yellow:#ffd54a; --red:#ff5468; --green:#3ef08a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(1100px 620px at 12% -8%,rgba(46,242,201,.13),transparent 60%),
+   radial-gradient(900px 520px at 96% 6%,rgba(255,79,216,.11),transparent 60%),
+   radial-gradient(1100px 760px at 50% 115%,rgba(91,140,255,.13),transparent 60%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(140,170,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,255,.05) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+section{padding:76px 0}
+nav.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(5,8,18,.62);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:22px;height:56px}
+nav.top .brand{font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+nav.top .brand i{width:22px;height:22px;border-radius:50%;display:inline-block;
+  background:conic-gradient(var(--teal),var(--blue),var(--magenta),var(--orange),var(--teal));
+  -webkit-mask:radial-gradient(circle,transparent 5px,#000 6px);mask:radial-gradient(circle,transparent 5px,#000 6px);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav.top a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+nav.top a:hover{color:var(--text)}
+nav.top .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+@media(max-width:760px){nav.top .links{display:none}}
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);font-weight:800}
+h1{font-size:clamp(36px,5.2vw,62px);line-height:1.03;margin:14px 0 18px;letter-spacing:-.025em}
+h2{font-size:clamp(27px,3.3vw,40px);line-height:1.12;margin:10px 0 14px;letter-spacing:-.015em}
+h3{margin:0 0 6px;font-size:17px}
+.grad{background:linear-gradient(90deg,var(--teal),var(--blue) 45%,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad2{background:linear-gradient(90deg,var(--orange),var(--yellow));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#c4cdee;font-size:18px;max-width:600px}
+.sub{color:var(--muted);max-width:780px;font-size:16px}
+em{color:#fff;font-style:normal;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden;
+  box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(10px)}
+.panel.glow::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(46,242,201,.55),rgba(91,140,255,.15) 40%,rgba(255,79,216,.45));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+canvas{display:block;width:100%}
+.hero{padding-top:56px}
+.hero-grid{display:grid;grid-template-columns:1fr 1.18fr;gap:40px;align-items:center}
+@media(max-width:960px){.hero-grid{grid-template-columns:1fr}}
+#torusCv{height:500px;cursor:grab;touch-action:none}
+#torusCv:active{cursor:grabbing}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);background:rgba(6,10,24,.6)}
+.ctl{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.ctl b{color:var(--text);font-variant-numeric:tabular-nums;min-width:40px;display:inline-block}
+input[type=range]{-webkit-appearance:none;appearance:none;width:150px;height:4px;border-radius:4px;outline:none;
+  background:linear-gradient(90deg,var(--teal),var(--blue),var(--magenta))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;cursor:pointer;
+  box-shadow:0 0 0 4px rgba(46,242,201,.22),0 0 16px rgba(46,242,201,.85)}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border:0;border-radius:50%;background:#fff;cursor:pointer;
+  box-shadow:0 0 0 4px rgba(46,242,201,.22),0 0 16px rgba(46,242,201,.85)}
+.btn{appearance:none;border:1px solid var(--line2);background:rgba(91,140,255,.1);color:var(--text);padding:8px 15px;border-radius:999px;
+  font-size:13px;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit}
+.btn:hover{border-color:var(--teal);box-shadow:0 0 18px rgba(46,242,201,.25)}
+.btn.on{background:linear-gradient(90deg,rgba(46,242,201,.28),rgba(91,140,255,.28));border-color:var(--teal)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(4,7,18,.7);flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;transition:.2s}
+.seg button.on{background:linear-gradient(90deg,var(--teal),var(--blue));color:#03101a;box-shadow:0 0 18px rgba(46,242,201,.35)}
+.overlay{position:absolute;left:16px;top:14px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none;line-height:1.75;
+  background:rgba(5,8,20,.55);border:1px solid var(--line);padding:8px 12px;border-radius:12px;backdrop-filter:blur(6px)}
+.overlay b{color:var(--text)}
+.legend{position:absolute;right:16px;top:14px;font-size:11px;color:var(--muted);pointer-events:none;text-align:right;
+  background:rgba(5,8,20,.55);border:1px solid var(--line);padding:8px 12px;border-radius:12px;backdrop-filter:blur(6px)}
+.legend .bar{width:130px;height:7px;border-radius:6px;margin:5px 0 3px auto;
+  background:linear-gradient(90deg,hsl(170,95%,60%),hsl(220,95%,62%),hsl(290,95%,64%),hsl(25,95%,60%),hsl(170,95%,60%))}
+.legend .sw{display:inline-block;width:18px;height:3px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px;max-width:600px}
+@media(max-width:560px){.chips{grid-template-columns:repeat(2,1fr)}}
+.chip{padding:12px 14px;border-radius:14px;background:rgba(16,22,46,.75);border:1px solid var(--line)}
+.chip .v{font-size:23px;font-weight:850;letter-spacing:-.01em}
+.chip .k{font-size:11.5px;color:var(--muted);line-height:1.3}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.world-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0}
+.world-head .tag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.world-cv{aspect-ratio:1/1}
+.dens-row{display:flex;gap:14px;align-items:center;padding:12px 16px 16px}
+.dens-row canvas{width:86px;height:86px;border-radius:10px;border:1px solid var(--line);flex:none}
+.dens-row .txt{font-size:12.5px;color:var(--muted)}
+.dens-row .txt b{color:var(--text)}
+.toolbar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:22px 0 18px}
+.callout{margin-top:20px;padding:16px 18px;border-radius:14px;border:1px solid rgba(46,242,201,.3);background:linear-gradient(90deg,rgba(46,242,201,.08),rgba(91,140,255,.05));font-size:15px;color:#cfd8f7}
+.callout b{color:var(--teal)}
+.pair-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+@media(max-width:960px){.pair-grid{grid-template-columns:1fr}}
+#pairCv{aspect-ratio:1/1}
+.side{padding:18px}
+.big{font-size:46px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:14px}
+.kv b{color:var(--text);font-variant-numeric:tabular-nums;text-align:right}
+.coef{margin-top:16px}
+.coef .row{display:grid;grid-template-columns:94px 1fr;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin:7px 0}
+.coef .trk{position:relative;height:12px;border-radius:7px;background:rgba(140,170,255,.08);border:1px solid var(--line)}
+.coef .trk .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.25)}
+.coef .trk .est{position:absolute;top:1px;bottom:1px;border-radius:5px;background:linear-gradient(90deg,var(--teal),var(--blue));box-shadow:0 0 10px rgba(46,242,201,.5);transition:left .25s,width .25s}
+.coef .trk .tru{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff}
+#spark{height:64px;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:rgba(4,7,18,.6)}
+.paperbars{margin-top:6px}
+.pb{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:12.5px;color:var(--muted);margin:8px 0}
+.pb .t{height:10px;border-radius:6px;background:rgba(140,170,255,.08);overflow:hidden}
+.pb .f{height:100%;width:0;border-radius:6px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.pb b{color:var(--text);font-variant-numeric:tabular-nums;text-align:right}
+.mini{font-size:11.5px;color:var(--dim);margin-top:8px}
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;position:relative;margin-top:26px}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.pipe{grid-template-columns:repeat(2,1fr)}}
+.pipe::before{content:"";position:absolute;left:4%;right:4%;top:34px;height:2px;background:linear-gradient(90deg,var(--teal),var(--blue),var(--magenta),var(--orange));opacity:.35}
+@media(max-width:900px){.pipe::before{display:none}}
+.step{position:relative;z-index:1;text-align:center;cursor:pointer;padding:12px 8px;border-radius:16px;border:1px solid transparent;transition:.25s}
+.step .ico{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:900;
+  background:#0b1128;border:1px solid var(--line2);transition:.25s}
+.step .lbl{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.3}
+.step:hover .ico{border-color:var(--teal)}
+.step.on{background:rgba(46,242,201,.06);border-color:rgba(46,242,201,.25)}
+.step.on .ico{background:linear-gradient(135deg,var(--teal),var(--blue));color:#03101a;box-shadow:0 0 26px rgba(46,242,201,.6);border-color:transparent}
+.step.on .lbl{color:var(--text)}
+.stepcard{margin-top:16px;padding:22px 24px;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+@media(max-width:700px){.stepcard{grid-template-columns:1fr}}
+.stepcard .num{font-size:60px;font-weight:900;line-height:1;opacity:.9}
+.stepcard p{margin:4px 0 0;color:#c9d2f2}
+.stepcard .stat{text-align:right}
+.stepcard .stat .v{font-size:30px;font-weight:900}
+.stepcard .stat .k{font-size:12px;color:var(--muted)}
+.fade{animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cal-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:stretch}
+@media(max-width:960px){.cal-grid{grid-template-columns:1fr}}
+#calCv{height:330px}
+.gauge{margin:16px 0}
+.gauge .top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.gauge .top b{color:var(--text);font-size:18px;font-variant-numeric:tabular-nums}
+.gauge .t{position:relative;height:12px;border-radius:7px;background:rgba(140,170,255,.08);border:1px solid var(--line);margin-top:7px;overflow:visible}
+.gauge .f{position:absolute;left:0;top:0;bottom:0;border-radius:7px;transition:width .9s cubic-bezier(.2,.8,.2,1),background .6s}
+.gauge .mark{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff;opacity:.7}
+.gauge .mark span{position:absolute;top:-17px;left:-14px;font-size:10px;color:#fff;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,1fr)}}
+.card{padding:18px;border-radius:18px;background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden;transition:.25s}
+.card:hover{transform:translateY(-3px);border-color:var(--line2)}
+.card::after{content:"";position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--c,rgba(46,242,201,.25)),transparent 70%)}
+.card .v{font-size:34px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.card .k{font-size:13px;font-weight:700;margin-top:2px}
+.card .d{font-size:12px;color:var(--muted);margin-top:6px}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+@media(max-width:860px){.res-grid{grid-template-columns:1fr}}
+.lim li{margin:8px 0;color:#c9d2f2;font-size:14.5px}
+.lim li b{color:var(--orange)}
+footer{padding:40px 0 70px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line)}
+.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:1px 6px;border-radius:6px;border:1px solid var(--line2);color:var(--text);background:rgba(255,255,255,.04)}
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <div class="brand"><i></i> Renewal-SFI</div>
+    <div class="links">
+      <a href="#torus">Phase torus</a>
+      <a href="#whirl">Whirlpool problem</a>
+      <a href="#pairing">Sparse pairing</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#intervals">Uncertainty</a>
+      <a href="#results">Results</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================ HERO / TORUS ============================ -->
+<section class="hero" id="torus">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Interactive explainer</div>
+      <h1>Seeing the <span class="grad">swirl</span> inside proliferating cells</h1>
+      <p class="lead">Every dividing cell carries two clocks: a <em>cell-cycle</em> phase that runs from birth to mitosis, and a <em>circadian</em> phase that wraps around the day. Together they live on a <em>torus</em>. A snapshot shows where cells sit on it. It cannot show how they <em>circulate</em>.</p>
+      <p class="sub" style="margin-top:14px">Drag the torus to rotate it. Each glowing dot is a cell, colored by its circadian phase. When a cell reaches mitosis at the orange seam, it divides, and two daughters restart at birth with an inherited clock phase. Raise the coupling and watch the two clocks lock.</p>
+      <div class="chips">
+        <div class="chip"><div class="v grad">5%</div><div class="k">paired tracks unlock rotation</div></div>
+        <div class="chip"><div class="v grad">92.0%</div><div class="k">out-of-sample coverage</div></div>
+        <div class="chip"><div class="v grad">0/16</div><div class="k">false coupling on nulls</div></div>
+        <div class="chip"><div class="v grad">1.9 s</div><div class="k">per fit, one CPU core</div></div>
+      </div>
+    </div>
+    <div class="panel glow">
+      <canvas id="torusCv"></canvas>
+      <div class="overlay" id="torusStats">t = 0 h</div>
+      <div class="legend">
+        circadian phase θ<sub>r</sub>
+        <div class="bar"></div>
+        <div style="margin-top:6px"><span class="sw" style="background:var(--orange)"></span>division seam (θ<sub>c</sub> = 2π)</div>
+        <div><span class="sw" style="background:var(--teal)"></span>birth (θ<sub>c</sub> = 0)</div>
+      </div>
+      <div class="controls">
+        <div class="ctl">Clock coupling κ <input type="range" id="kappa" min="0" max="2" step="0.05" value="0.8"><b id="kappaV">0.80</b></div>
+        <div class="ctl">Speed <input type="range" id="tspeed" min="0" max="24" step="1" value="9" style="width:110px"><b id="tspeedV">9 h/s</b></div>
+        <button class="btn" id="unroll">Unroll to Ω = (0,2π) × S¹</button>
+        <button class="btn on" id="spinBtn">Auto-rotate</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ WHIRLPOOL ============================ -->
+<section id="whirl">
+  <div class="wrap">
+    <div class="eyebrow">01 · The whirlpool problem</div>
+    <h2>Two different worlds. <span class="grad2">Identical snapshots.</span></h2>
+    <p class="sub">Picture a steady whirlpool in a pond. The water spins fast, but the surface stays flat. Cell populations behave the same way. World B adds a hidden divergence-free swirl on top of World A's drift. Swirls like this move cells around without piling them up anywhere, so the population density stays the same in both worlds. Switch to <span class="kbd">Snapshots</span> to see what a destructive single-cell assay records: a new set of cells every time, with no identities to follow.</p>
+
+    <div class="toolbar">
+      <div class="seg" id="whirlMode"><button data-m="snap">Snapshots</button><button data-m="track" class="on">Tracking</button></div>
+      <div class="ctl">Hidden swirl strength ε <input type="range" id="eps" min="0" max="1.6" step="0.05" value="1.0"><b id="epsV">1.00</b></div>
+      <button class="btn" id="revealBtn">Reveal true fields</button>
+    </div>
+
+    <div class="two">
+      <div class="panel">
+        <div class="world-head"><span class="tag" style="color:var(--teal)">World A · no hidden swirl</span><span class="mini" style="margin:0">b = ω</span></div>
+        <canvas id="wA" class="world-cv"></canvas>
+        <div class="dens-row"><canvas id="dA"></canvas><div class="txt">Snapshot density (time-averaged)<br>max deviation from flat: <b id="devA">—</b></div></div>
+      </div>
+      <div class="panel">
+        <div class="world-head"><span class="tag" style="color:var(--magenta)">World B · hidden swirl</span><span class="mini" style="margin:0">b = ω + ε·(∂<sub>r</sub>ψ, −∂<sub>c</sub>ψ)</span></div>
+        <canvas id="wB" class="world-cv"></canvas>
+        <div class="dens-row"><canvas id="dB"></canvas><div class="txt">Snapshot density (time-averaged)<br>max deviation from flat: <b id="devB">—</b></div></div>
+      </div>
+    </div>
+    <div class="callout">Density difference between the worlds: <b id="tvAB">—</b> (total variation, which here is only sampling noise). <b>Proposition 1(a):</b> stationary density and renewal flux pin down the <i>divergence</i> of the probability current, but every divergence-free swirl is invisible to them. Only paired increments, meaning the same cell measured twice, can tell World A from World B.</div>
+  </div>
+</section>
+
+<!-- ============================ PAIRING ============================ -->
+<section id="pairing">
+  <div class="wrap">
+    <div class="eyebrow">02 · How few tracks do you need?</div>
+    <h2>Pair a <span class="grad">handful of cells</span> and the swirl appears</h2>
+    <p class="sub">This live toy simulation runs 520 cells under a coupled, rotating drift. Pick what fraction of cells you follow across short lags, with realistic sensor noise and diffusion. A least-squares fit on Fourier stream-function modes, the same idea Renewal-SFI uses, rebuilds the field from those tracks alone. White arrows show the true field. Teal arrows show the estimate. The background shows the inferred curl.</p>
+
+    <div class="toolbar">
+      <div class="ctl">Fraction of cells tracked <input type="range" id="frac" min="0" max="7" step="1" value="3" style="width:200px"><b id="fracV">5%</b></div>
+      <button class="btn on" id="showTrue">True field</button>
+      <button class="btn on" id="showCurl">Curl map</button>
+      <button class="btn" id="resetPair">Restart estimate</button>
+    </div>
+
+    <div class="pair-grid">
+      <div class="panel glow"><canvas id="pairCv"></canvas></div>
+      <div class="panel side">
+        <div class="mini" style="margin:0 0 6px;color:var(--muted)">Live curl alignment (cosine, estimated vs. true)</div>
+        <div class="big grad" id="curlBig">0.00</div>
+        <canvas id="spark"></canvas>
+        <div class="kv">
+          <span>Tracked cells</span><b id="kTracked">—</b>
+          <span>Paired increments in window</span><b id="kRows">—</b>
+          <span>Drift RMSE (rad / unit time)</span><b id="kRmse">—</b>
+          <span>Status</span><b id="kStatus">—</b>
+        </div>
+        <div class="coef" id="coefBox"></div>
+        <div style="border-top:1px solid var(--line);margin:18px 0 10px"></div>
+        <div style="font-size:13px;font-weight:800">From the paper · 64-case benchmark, curl cosine</div>
+        <div class="paperbars" id="paperBars"></div>
+        <div class="mini">Snapshot baselines get exact renewal boundaries, the known inheritance kernel, and oracle diffusivity, and still miss the circulation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PIPELINE ============================ -->
+<section id="pipeline">
+  <div class="wrap">
+    <div class="eyebrow">03 · Inside Renewal-SFI</div>
+    <h2>Six steps from noisy tracks to <span class="grad">calibrated forecasts</span></h2>
+    <p class="sub">Click a step to open it (they also advance on their own). Each step targets one specific way proliferating oscillators break ordinary stochastic force inference.</p>
+    <div class="pipe" id="pipe"></div>
+    <div class="panel stepcard" id="stepCard"></div>
+  </div>
+</section>
+
+<!-- ============================ INTERVALS ============================ -->
+<section id="intervals">
+  <div class="wrap">
+    <div class="eyebrow">04 · Uncertainty you can trust</div>
+    <h2>Calibrate by <span class="grad">what the model thinks it sees</span></h2>
+    <p class="sub">Pooling coupled and uncoupled populations in a single marginal conformal calibration looks fine on average. Underneath, it over-covers coupled cases and misses <em>every</em> uncoupled null on 48 h arrest locking. Mondrian calibration splits the calibration set by the estimator's <i>own</i> fitted coupling label Ŝ, so no oracle labels are needed. That restores the null cases, and the overall interval width still shrinks by 24%.</p>
+    <div class="toolbar">
+      <div class="seg" id="calMode">
+        <button data-s="0" class="on">Marginal CQR</button>
+        <button data-s="1">Mondrian Ŝ × r</button>
+        <button data-s="2">Mondrian Ŝ × u × r</button>
+      </div>
+    </div>
+    <div class="cal-grid">
+      <div class="panel"><canvas id="calCv"></canvas></div>
+      <div class="panel side">
+        <div class="gauge">
+          <div class="top"><span>Overall coverage (576 readouts)</span><b id="gCov">—</b></div>
+          <div class="t"><div class="f" id="gCovF"></div><div class="mark" style="left:50%"><span>90% target</span></div></div>
+        </div>
+        <div class="gauge">
+          <div class="top"><span>Null arrest-locking hits</span><b id="gNull">—</b></div>
+          <div class="t"><div class="f" id="gNullF"></div></div>
+        </div>
+        <div class="gauge">
+          <div class="top"><span>Mean normalized width</span><b id="gW">—</b></div>
+          <div class="t"><div class="f" id="gWF"></div></div>
+        </div>
+        <p class="mini" id="calNote" style="font-size:12.5px;color:var(--muted)"></p>
+        <p class="mini">Left: schematic interval geometry for the 16 uncoupled cases. Hit counts, coverage, and widths come from the paper (Table 2).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ RESULTS ============================ -->
+<section id="results">
+  <div class="wrap">
+    <div class="eyebrow">05 · Results at a glance</div>
+    <h2>Better on <span class="grad">every axis</span> than matched classical SFI</h2>
+    <div class="cards">
+      <div class="card" style="--c:rgba(46,242,201,.28)"><div class="v grad" data-to="17" data-pre="−" data-suf="%">0</div><div class="k">Drift error</div><div class="d">0.040 → 0.033 rad/h vs. Classical SFI</div></div>
+      <div class="card" style="--c:rgba(91,140,255,.3)"><div class="v grad" data-to="0.958" data-dec="3">0</div><div class="k">Curl alignment</div><div class="d">up from 0.927 (Classical SFI)</div></div>
+      <div class="card" style="--c:rgba(255,79,216,.28)"><div class="v grad" data-to="0.082" data-dec="3">0</div><div class="k">Coupling-direction error</div><div class="d">half of Classical SFI (0.170)</div></div>
+      <div class="card" style="--c:rgba(255,138,61,.28)"><div class="v grad2" data-to="5" data-suf="%">0</div><div class="k">Pairing knee</div><div class="d">curl 0.28 → 0.67 with 9 of 180 tracks</div></div>
+      <div class="card" style="--c:rgba(62,240,138,.25)"><div class="v grad" data-to="0" data-suf="/16">0</div><div class="k">Null false positives</div><div class="d">Holm–Bonferroni two-family test</div></div>
+      <div class="card" style="--c:rgba(46,242,201,.25)"><div class="v grad" data-to="54" data-suf="/64">0</div><div class="k">Exact coupling support</div><div class="d">direction-specific recovery</div></div>
+      <div class="card" style="--c:rgba(91,140,255,.28)"><div class="v grad" data-to="92.0" data-dec="1" data-suf="%">0</div><div class="k">Out-of-sample coverage</div><div class="d">at 24% narrower width (Mondrian)</div></div>
+      <div class="card" style="--c:rgba(255,213,74,.25)"><div class="v grad2" data-to="1.9" data-dec="1" data-suf=" s">0</div><div class="k">Point fit on CPU</div><div class="d">14.6 s with the full Itô ensemble</div></div>
+    </div>
+
+    <div class="res-grid">
+      <div class="panel side">
+        <h3>Stanford Agentic Reviewer, across revisions</h3>
+        <div class="mini" style="margin-top:0">Number of the 7 review criteria scored +1</div>
+        <svg id="revChart" viewBox="0 0 520 230" style="width:100%;height:auto;margin-top:8px"></svg>
+      </div>
+      <div class="panel side">
+        <h3>Where it still struggles</h3>
+        <ul class="lim">
+          <li><b>Diffusivity is load-bearing.</b> Scaling D by ×0.5 or ×2 drops exact support from 54/64 to 38/64 or 32/64, because the Itô score term scales linearly with D.</li>
+          <li><b>Sharp gating needs more harmonics.</b> An order-3 Fourier basis cuts error by 17–22% on non-Fourier gates. A 170-parameter MLP overfits at 180 tracks.</li>
+          <li><b>Short prefixes can't forecast single cells.</b> 20-hour U2OS prefixes give negative 24-hour R² in 4 of 5 folds. The individual-period signal is weak (r = 0.11–0.20).</li>
+          <li><b>Identifiability lives in the basis.</b> Proposition 1 guarantees uniqueness only within the chosen spectral projection.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Sections 01–02 are deliberately simple toy simulations on a periodic torus with uniform density, so that the divergence-free swirl provably leaves the density unchanged. All reported numbers (chips, paper bars, interval gauges, result cards) come from the manuscript <i>Drift Estimation and Intervention Sensitivity in Proliferating Cell Populations</i>. Self-contained file: no external libraries, fonts, or network requests.
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ============================== utilities ============================== */
+const TAU = Math.PI * 2;
+const $ = s => document.querySelector(s);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const wrap = x => ((x % TAU) + TAU) % TAU;
+const wdiff = d => { d = (d + Math.PI) % TAU; if (d < 0) d += TAU; return d - Math.PI; };
+function randn() { let u = 0; while (u === 0) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * Math.random()); }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function setupCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = cv.getBoundingClientRect();
+  cv.width = Math.max(1, Math.round(r.width * dpr));
+  cv.height = Math.max(1, Math.round(r.height * dpr));
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+const hueColors = Array.from({ length: 72 }, (_, i) => {
+  const t = i / 72; // cyclic palette teal -> blue -> magenta -> orange -> teal
+  const stops = [170, 220, 290, 385, 530];
+  const s = t * 4, k = Math.floor(s), f = s - k;
+  const h = (stops[k] + (stops[k + 1] - stops[k]) * f) % 360;
+  return `hsl(${h.toFixed(0)},95%,62%)`;
+});
+const phaseColor = th => hueColors[Math.floor(wrap(th) / TAU * 72) % 72];
+function arrow(ctx, x, y, dx, dy, head) {
+  const L = Math.hypot(dx, dy); if (L < 0.5) return;
+  const ux = dx / L, uy = dy / L, hx = x + dx, hy = y + dy;
+  ctx.moveTo(x, y); ctx.lineTo(hx, hy);
+  ctx.moveTo(hx, hy); ctx.lineTo(hx - head * (ux * 0.9 - uy * 0.5), hy - head * (uy * 0.9 + ux * 0.5));
+  ctx.moveTo(hx, hy); ctx.lineTo(hx - head * (ux * 0.9 + uy * 0.5), hy - head * (uy * 0.9 - ux * 0.5));
+}
+const modules = [];
+function register(m, el) {
+  m.visible = true;
+  modules.push(m);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(es => es.forEach(e => { m.visible = e.isIntersecting; }), { rootMargin: "120px" }).observe(el);
+  }
+}
+
+/* ============================== 1. TORUS ============================== */
+const torus = (() => {
+  const cv = $("#torusCv");
+  let ctx, w, h, cx0, cy0, scale;
+  const N = 640, H = 7;
+  const tc = new Float32Array(N), tr = new Float32Array(N);
+  const hc = new Float32Array(N * H), hr = new Float32Array(N * H);
+  const PX = new Float32Array(N), PY = new Float32Array(N), PZ = new Float32Array(N);
+  const idx = Array.from({ length: N }, (_, i) => i);
+  let hp = 0, kappa = 0.8, speed = 9, morph = 0, morphT = 0, rx = -1.05, rz = 0.4;
+  let autoSpin = true, dragging = false, lx = 0, ly = 0, simT = 0, divs = 0, frame = 0;
+  const sparks = [];
+  const OMC = TAU / 22, OMR = TAU / 24;
+
+  function resetHist(i) { for (let k = 0; k < H; k++) { hc[i * H + k] = tc[i]; hr[i * H + k] = tr[i]; } }
+  for (let i = 0; i < N; i++) {
+    const u = Math.random();
+    tc[i] = TAU * (-Math.log2(1 - u / 2)); // balanced-growth age density ∝ 2^(-a)
+    tr[i] = Math.random() * TAU;
+    resetHist(i);
+  }
+  function resize() { ({ ctx, w, h } = setupCanvas(cv)); cx0 = w / 2; cy0 = h / 2 + 8; scale = Math.min(w, h) * 0.33; }
+
+  function step(dt) {
+    const sc = Math.sqrt(2 * 0.002 * dt), sr = Math.sqrt(2 * 0.012 * dt);
+    for (let i = 0; i < N; i++) {
+      const c = tc[i], r = tr[i];
+      let bc = OMC + 0.035 * Math.sin(c) + kappa * 0.09 * (0.65 * Math.sin(r - c + 0.35) + 0.35 * Math.cos(r - 0.35));
+      if (bc < 0.04) bc = 0.04;
+      const br = OMR + kappa * 0.085 * (0.75 * Math.sin(c - r - 0.25) + 0.25 * Math.cos(c - 0.25));
+      let nc = c + bc * dt + sc * randn();
+      let nr = wrap(r + br * dt + sr * randn());
+      if (nc < 0) nc = 0;
+      if (nc >= TAU) { // mitosis: two daughters at birth, von Mises(κ=10)-like inheritance
+        divs++;
+        if (sparks.length < 60) sparks.push({ r: nr, life: 1 });
+        nc -= TAU;
+        const mr = nr;
+        const j = (Math.random() * N) | 0; // sister replaces a random cell (constant display population)
+        if (j !== i) { tc[j] = nc; tr[j] = wrap(mr + 0.316 * randn()); resetHist(j); }
+        tc[i] = nc; tr[i] = wrap(mr + 0.316 * randn()); resetHist(i);
+        continue;
+      }
+      tc[i] = nc; tr[i] = nr;
+    }
+    simT += dt;
+  }
+
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let m = 0, czr = 1, szr = 0, cxr = 1, sxr = 0;
+  function prep() { m = ease(morph); czr = Math.cos(rz); szr = Math.sin(rz); cxr = Math.cos(rx); sxr = Math.sin(rx); }
+  const out = [0, 0, 0];
+  function project(c, r) {
+    const R = 1, rr = 0.42;
+    const ct = Math.cos(c), st = Math.sin(c), cr = Math.cos(r), sr = Math.sin(r);
+    const x = (R + rr * cr) * ct, y = (R + rr * cr) * st, z = rr * sr;
+    const x1 = x * czr - y * szr, y1 = x * szr + y * czr;
+    const y2 = y1 * cxr - z * sxr, z2 = y1 * sxr + z * cxr;
+    const fx = (c / Math.PI - 1) * 1.55, fy = (r / Math.PI - 1) * 0.95;
+    const X = x1 + (fx - x1) * m, Y = y2 + (fy - y2) * m, Z = z2 * (1 - m);
+    const d = 4.4, s = d / (d - Z) * scale;
+    out[0] = cx0 + X * s; out[1] = cy0 - Y * s; out[2] = Z;
+    return out;
+  }
+  const depthA = z => clamp(0.28 + 0.72 * (z + 1.45) / 2.9, 0.12, 1);
+
+  function drawWire() {
+    ctx.lineWidth = 1;
+    const seg = (c0, r0, c1, r1, col, aMul) => {
+      const p0 = project(c0, r0); const x0 = p0[0], y0 = p0[1], z0 = p0[2];
+      const p1 = project(c1, r1);
+      ctx.strokeStyle = col.replace("A", (depthA((z0 + p1[2]) / 2) * aMul).toFixed(3));
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+    };
+    for (let i = 1; i < 24; i++) { const c = i / 24 * TAU; for (let k = 0; k < 28; k++) seg(c, k / 28 * TAU, c, (k + 1) / 28 * TAU, "rgba(120,150,255,A)", 0.16); }
+    for (let j = 0; j <= 12; j++) { const r = j / 12 * TAU * (j === 12 ? 0.9999 : 1); for (let k = 0; k < 56; k++) seg(k / 56 * TAU, r, (k + 1) / 56 * TAU, r, "rgba(120,150,255,A)", j === 12 && m < 0.5 ? 0 : 0.14); }
+    // seams
+    ctx.lineWidth = 2.4; ctx.shadowBlur = 14;
+    ctx.shadowColor = "#ff8a3d";
+    for (let k = 0; k < 40; k++) seg(TAU - 1e-4, k / 40 * TAU, TAU - 1e-4, (k + 1) / 40 * TAU, "rgba(255,138,61,A)", 1);
+    ctx.shadowColor = "#2ef2c9"; ctx.lineWidth = m > 0.5 ? 2.4 : 1.2;
+    for (let k = 0; k < 40; k++) seg(0, k / 40 * TAU, 0, (k + 1) / 40 * TAU, "rgba(46,242,201,A)", m > 0.5 ? 1 : 0.55);
+    ctx.shadowBlur = 0;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(cx0, cy0, 10, cx0, cy0, Math.max(w, h) * 0.6);
+    g.addColorStop(0, "rgba(40,60,140,.22)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    prep();
+    drawWire();
+    for (let i = 0; i < N; i++) { const p = project(tc[i], tr[i]); PX[i] = p[0]; PY[i] = p[1]; PZ[i] = p[2]; }
+    idx.sort((a, b) => PZ[a] - PZ[b]);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineWidth = 1.3;
+    for (const i of idx) {
+      const a = depthA(PZ[i]);
+      const col = phaseColor(tr[i]);
+      // trail
+      ctx.globalAlpha = a * 0.38; ctx.strokeStyle = col; ctx.beginPath();
+      let started = false, pc = 0;
+      for (let k = 1; k <= H; k++) {
+        const q = (hp + k) % H, c = hc[i * H + q], r = hr[i * H + q];
+        const p = project(c, r);
+        if (!started || Math.abs(c - pc) > Math.PI) { ctx.moveTo(p[0], p[1]); started = true; } else ctx.lineTo(p[0], p[1]);
+        pc = c;
+      }
+      ctx.stroke();
+      ctx.globalAlpha = a; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(PX[i], PY[i], 1.1 + 1.6 * a, 0, TAU); ctx.fill();
+    }
+    // division sparks
+    for (let s = sparks.length - 1; s >= 0; s--) {
+      const sp = sparks[s]; sp.life -= 0.035;
+      if (sp.life <= 0) { sparks.splice(s, 1); continue; }
+      const p = project(TAU - 1e-4, sp.r);
+      ctx.globalAlpha = sp.life * depthA(p[2]); ctx.strokeStyle = "#ffb070"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 3 + (1 - sp.life) * 16, 0, TAU); ctx.stroke();
+      if (m > 0.5) { const q = project(0, sp.r); ctx.strokeStyle = "#2ef2c9"; ctx.beginPath(); ctx.arc(q[0], q[1], 3 + (1 - sp.life) * 16, 0, TAU); ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    if (m > 0.02) { // axis labels in flat mode
+      ctx.globalAlpha = m; ctx.fillStyle = "#93a0c4"; ctx.font = "600 12px ui-sans-serif,system-ui";
+      const pL = project(0, 0), pR = project(TAU - 1e-4, 0);
+      ctx.textAlign = "center";
+      ctx.fillText("cell-cycle phase θc  →", (pL[0] + pR[0]) / 2, pL[1] + 26);
+      ctx.fillStyle = "#2ef2c9"; ctx.fillText("birth", pL[0], pL[1] + 44);
+      ctx.fillStyle = "#ff8a3d"; ctx.fillText("division ×2", pR[0], pR[1] + 44);
+      const pT = project(0, TAU * 0.5);
+      ctx.save(); ctx.translate(pT[0] - 24, pT[1]); ctx.rotate(-Math.PI / 2); ctx.fillStyle = "#93a0c4";
+      ctx.fillText("circadian phase θr (wraps) ↻", 0, 0); ctx.restore();
+      ctx.globalAlpha = 1; ctx.textAlign = "left";
+    }
+  }
+
+  function frameFn(dt) {
+    morph += (morphT - morph) * Math.min(1, dt * 2.6);
+    if (autoSpin && !dragging) rz += dt * 0.18 * (1 - morph);
+    const simDt = speed * dt; let left = simDt;
+    while (left > 1e-6) { const d = Math.min(0.25, left); step(d); left -= d; }
+    if (speed > 0) { hp = (hp + 1) % H; for (let i = 0; i < N; i++) { hc[i * H + hp] = tc[i]; hr[i * H + hp] = tr[i]; } }
+    draw();
+    if (++frame % 12 === 0) {
+      let re = 0, im = 0;
+      for (let i = 0; i < N; i++) { const d = tr[i] - tc[i]; re += Math.cos(d); im += Math.sin(d); }
+      const R = Math.hypot(re, im) / N;
+      $("#torusStats").innerHTML = `t = <b>${simT.toFixed(0)} h</b><br>divisions: <b>${divs}</b><br>locking index |E e<sup>i(θr−θc)</sup>|: <b>${R.toFixed(2)}</b>`;
+    }
+  }
+
+  cv.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    rz += (e.clientX - lx) * 0.008; rx = clamp(rx + (e.clientY - ly) * 0.008, -2.9, -0.15);
+    lx = e.clientX; ly = e.clientY;
+  });
+  const end = () => { dragging = false; };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  $("#kappa").addEventListener("input", e => { kappa = +e.target.value; $("#kappaV").textContent = kappa.toFixed(2); });
+  $("#tspeed").addEventListener("input", e => { speed = +e.target.value; $("#tspeedV").textContent = speed + " h/s"; });
+  $("#unroll").addEventListener("click", e => {
+    morphT = morphT ? 0 : 1;
+    e.target.classList.toggle("on", !!morphT);
+    e.target.textContent = morphT ? "Roll back into a torus" : "Unroll to Ω = (0,2π) × S¹";
+  });
+  $("#spinBtn").addEventListener("click", e => { autoSpin = !autoSpin; e.target.classList.toggle("on", autoSpin); });
+  return { resize, frame: frameFn, el: cv };
+})();
+
+/* ============================== 2. WHIRLPOOL ============================== */
+const whirl = (() => {
+  const N = 900, TRK = 70, TH = 30, NB = 12;
+  let eps = 1.0, mode = "track", reveal = false, snapTimer = 0, snapNo = 0, flash = 0, frame = 0;
+  const x0 = new Float32Array(N), y0 = new Float32Array(N);
+  for (let i = 0; i < N; i++) { x0[i] = Math.random() * TAU; y0[i] = Math.random() * TAU; }
+  function makeWorld(cvSel, dSel, ef, col) {
+    const W = { cv: $(cvSel), dcv: $(dSel), ef, col, x: Float32Array.from(x0), y: Float32Array.from(y0),
+      hx: new Float32Array(TRK * TH), hy: new Float32Array(TRK * TH), dens: new Float32Array(NB * NB).fill(N / (NB * NB)),
+      sx: new Float32Array(N), sy: new Float32Array(N), sn: 0 };
+    for (let i = 0; i < TRK; i++) for (let k = 0; k < TH; k++) { W.hx[i * TH + k] = W.x[i]; W.hy[i * TH + k] = W.y[i]; }
+    return W;
+  }
+  const A = makeWorld("#wA", "#dA", 0, "#2ef2c9"), B = makeWorld("#wB", "#dB", 1, "#ff4fd8");
+  const worlds = [A, B];
+  let hp = 0;
+  function vel(W, x, y) {
+    const e = W.ef * eps;
+    return [0.45 + e * Math.sin(x) * Math.cos(y), 0.3 - e * Math.cos(x) * Math.sin(y)];
+  }
+  function resize() { for (const W of worlds) { Object.assign(W, setupCanvas(W.cv)); W.d = setupCanvas(W.dcv); } }
+  function step(dt) {
+    const s = Math.sqrt(2 * 0.01 * dt);
+    for (const W of worlds) for (let i = 0; i < N; i++) {
+      const [u, v] = vel(W, W.x[i], W.y[i]);
+      W.x[i] = wrap(W.x[i] + u * dt + s * randn()); W.y[i] = wrap(W.y[i] + v * dt + s * randn());
+    }
+  }
+  function takeSnap() {
+    snapNo++; flash = 1;
+    for (const W of worlds) {
+      W.sn = 0;
+      for (let i = 0; i < N; i++) if (Math.random() < 0.38) { W.sx[W.sn] = W.x[i]; W.sy[W.sn] = W.y[i]; W.sn++; }
+    }
+  }
+  function cmap(t) {
+    t = clamp(t, 0, 1);
+    const st = [[11, 16, 48], [42, 59, 143], [46, 242, 201], [255, 213, 74]];
+    const s = t * 3, k = Math.min(2, Math.floor(s)), f = s - k, a = st[k], b = st[k + 1];
+    return `rgb(${(a[0] + (b[0] - a[0]) * f) | 0},${(a[1] + (b[1] - a[1]) * f) | 0},${(a[2] + (b[2] - a[2]) * f) | 0})`;
+  }
+  function drawWorld(W) {
+    const { ctx, w, h } = W, S = Math.min(w, h), ox = (w - S) / 2, oy = (h - S) / 2, k = S / TAU;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(4,7,18,.55)"; ctx.fillRect(ox, oy, S, S);
+    ctx.strokeStyle = "rgba(140,170,255,.07)"; ctx.lineWidth = 1; ctx.beginPath();
+    for (let g = 1; g < 8; g++) { const p = g / 8 * S; ctx.moveTo(ox + p, oy); ctx.lineTo(ox + p, oy + S); ctx.moveTo(ox, oy + p); ctx.lineTo(ox + S, oy + p); }
+    ctx.stroke();
+    if (reveal) {
+      ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 1.2; ctx.beginPath();
+      const G = 11;
+      for (let a = 0; a < G; a++) for (let b = 0; b < G; b++) {
+        const x = (a + 0.5) / G * TAU, y = (b + 0.5) / G * TAU, [u, v] = vel(W, x, y);
+        arrow(ctx, ox + x * k, oy + S - y * k, u * S / G * 0.55, -v * S / G * 0.55, 4);
+      }
+      ctx.stroke();
+    }
+    if (mode === "snap") {
+      ctx.fillStyle = "rgba(205,215,255,.85)";
+      for (let i = 0; i < W.sn; i++) { ctx.beginPath(); ctx.arc(ox + W.sx[i] * k, oy + S - W.sy[i] * k, 1.7, 0, TAU); ctx.fill(); }
+      if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.18})`; ctx.fillRect(ox, oy, S, S); }
+      ctx.fillStyle = "#93a0c4"; ctx.font = "600 12px ui-sans-serif,system-ui";
+      ctx.fillText(`snapshot #${snapNo} · different cells each time`, ox + 12, oy + 20);
+    } else {
+      ctx.fillStyle = "rgba(175,195,245,.52)";
+      for (let i = TRK; i < N; i++) { ctx.beginPath(); ctx.arc(ox + W.x[i] * k, oy + S - W.y[i] * k, 1.5, 0, TAU); ctx.fill(); }
+      ctx.globalCompositeOperation = "lighter"; ctx.lineWidth = 2.0; ctx.strokeStyle = W.col; ctx.shadowColor = W.col; ctx.shadowBlur = 10;
+      for (let i = 0; i < TRK; i++) {
+        ctx.globalAlpha = 0.85; ctx.beginPath();
+        let px = 0, py = 0;
+        for (let q = 1; q <= TH; q++) {
+          const j = (hp + q) % TH, x = W.hx[i * TH + j], y = W.hy[i * TH + j];
+          if (q === 1 || Math.abs(x - px) > Math.PI || Math.abs(y - py) > Math.PI) ctx.moveTo(ox + x * k, oy + S - y * k);
+          else ctx.lineTo(ox + x * k, oy + S - y * k);
+          px = x; py = y;
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ox + W.x[i] * k, oy + S - W.y[i] * k, 2.2, 0, TAU); ctx.fill();
+      }
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#93a0c4"; ctx.font = "600 12px ui-sans-serif,system-ui";
+      ctx.fillText(`tracking ${TRK} cells (same cell measured repeatedly)`, ox + 12, oy + 20);
+    }
+  }
+  function drawDens(W) {
+    const { ctx, w, h } = W.d, mean = N / (NB * NB), cw = w / NB, ch = h / NB;
+    for (let a = 0; a < NB; a++) for (let b = 0; b < NB; b++) {
+      ctx.fillStyle = cmap((W.dens[a * NB + b] / mean - 0.5));
+      ctx.fillRect(a * cw, h - (b + 1) * ch, cw + 0.6, ch + 0.6);
+    }
+  }
+  function frameFn(dt) {
+    step(Math.min(dt, 0.05) * 1.1);
+    hp = (hp + 1) % TH;
+    for (const W of worlds) {
+      for (let i = 0; i < TRK; i++) { W.hx[i * TH + hp] = W.x[i]; W.hy[i * TH + hp] = W.y[i]; }
+      const cnt = new Float32Array(NB * NB);
+      for (let i = 0; i < N; i++) cnt[Math.min(NB - 1, (W.x[i] / TAU * NB) | 0) * NB + Math.min(NB - 1, (W.y[i] / TAU * NB) | 0)]++;
+      for (let q = 0; q < NB * NB; q++) W.dens[q] = W.dens[q] * 0.985 + cnt[q] * 0.015;
+    }
+    if (mode === "snap") { snapTimer += dt; if (snapTimer > 1.1) { snapTimer = 0; takeSnap(); } flash = Math.max(0, flash - dt * 2.5); }
+    for (const W of worlds) { drawWorld(W); drawDens(W); }
+    if (++frame % 15 === 0) {
+      const mean = N / (NB * NB); let dA = 0, dB = 0, tv = 0;
+      for (let q = 0; q < NB * NB; q++) {
+        dA = Math.max(dA, Math.abs(A.dens[q] / mean - 1)); dB = Math.max(dB, Math.abs(B.dens[q] / mean - 1));
+        tv += Math.abs(A.dens[q] - B.dens[q]) / N;
+      }
+      $("#devA").textContent = (dA * 100).toFixed(0) + "%"; $("#devB").textContent = (dB * 100).toFixed(0) + "%";
+      $("#tvAB").textContent = (tv / 2).toFixed(3);
+    }
+  }
+  document.querySelectorAll("#whirlMode button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#whirlMode button").forEach(x => x.classList.remove("on")); b.classList.add("on");
+    mode = b.dataset.m; if (mode === "snap") { snapTimer = 0; takeSnap(); }
+  }));
+  $("#eps").addEventListener("input", e => { eps = +e.target.value; $("#epsV").textContent = eps.toFixed(2); });
+  $("#revealBtn").addEventListener("click", e => { reveal = !reveal; e.target.classList.toggle("on", reveal); e.target.textContent = reveal ? "Hide true fields" : "Reveal true fields"; });
+  return { resize, frame: frameFn, el: $("#whirl") };
+})();
+
+/* ============================== 3. SPARSE PAIRING ============================== */
+const pair = (() => {
+  const cv = $("#pairCv"), spark = $("#spark");
+  let ctx, w, h, sp;
+  const N = 520, H = 12, FR = [0, 1, 2, 5, 10, 20, 50, 100];
+  const OM = [0.55, 0.35], A_TRUE = [0.55, 0.30, 0.0, -0.28];
+  const PRIOR_OM = [0.55, 0.30]; // snapshot-only: growth anchor + period prior, no rotation
+  const SIG = 0.12, D = 0.05, DELTA = 0.15, WIN = 2.5, M = 9600;
+  const x = new Float32Array(N), y = new Float32Array(N), ox = new Float32Array(N), oy = new Float32Array(N);
+  const has = new Uint8Array(N), tracked = new Uint8Array(N);
+  const hx = new Float32Array(N * H), hy = new Float32Array(N * H);
+  const bx = new Float32Array(M), by = new Float32Array(M), bu = new Float32Array(M), bv = new Float32Array(M), bt = new Float32Array(M);
+  let bn = 0, bh = 0, simT = 0, obsT = 0, hp = 0, fracPct = 5, solveT = 0, rowsUsed = 0, frame = 0;
+  let showTrue = true, showCurl = true;
+  const est = { om: PRIOR_OM.slice(), a: [0, 0, 0, 0] }, tgt = { om: PRIOR_OM.slice(), a: [0, 0, 0, 0] };
+  const curlHist = [];
+  const order = Array.from({ length: N }, (_, i) => i).sort(() => Math.random() - 0.5);
+  for (let i = 0; i < N; i++) { x[i] = Math.random() * TAU; y[i] = Math.random() * TAU; }
+
+  function vel(px, py, om, a) {
+    const sx = Math.sin(px), cx = Math.cos(px), sy = Math.sin(py), cy = Math.cos(py);
+    return [om[0] + a[0] * sx * cy - a[1] * cx * sy - a[2] * sx * sy + a[3] * cx * cy,
+            om[1] - a[0] * cx * sy + a[1] * sx * cy - a[2] * cx * cy + a[3] * sx * sy];
+  }
+  const curlAt = (px, py, a) => { const sx = Math.sin(px), cx = Math.cos(px), sy = Math.sin(py), cy = Math.cos(py);
+    return 2 * (a[0] * sx * sy + a[1] * cx * cy + a[2] * sx * cy + a[3] * cx * sy); };
+
+  function setFrac(pct) {
+    fracPct = pct; const n = Math.round(N * pct / 100);
+    tracked.fill(0); for (let k = 0; k < n; k++) tracked[order[k]] = 1;
+    has.fill(0); bn = 0; bh = 0; curlHist.length = 0;
+    for (let i = 0; i < N; i++) for (let q = 0; q < H; q++) { hx[i * H + q] = x[i]; hy[i * H + q] = y[i]; }
+    $("#fracV").textContent = pct + "%";
+  }
+  function resize() { ({ ctx, w, h } = setupCanvas(cv)); sp = setupCanvas(spark); }
+
+  function gsolve(A, b) {
+    const n = b.length;
+    for (let i = 0; i < n; i++) {
+      let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+      [A[i], A[p]] = [A[p], A[i]]; const tb = b[i]; b[i] = b[p]; b[p] = tb;
+      const d = A[i][i] || 1e-12;
+      for (let r = i + 1; r < n; r++) { const f = A[r][i] / d; if (!f) continue; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+    }
+    const s = new Float64Array(n);
+    for (let i = n - 1; i >= 0; i--) { let v = b[i]; for (let c = i + 1; c < n; c++) v -= A[i][c] * s[c]; s[i] = v / (A[i][i] || 1e-12); }
+    return s;
+  }
+  function solve() {
+    const A = Array.from({ length: 6 }, () => new Float64Array(6)), b = new Float64Array(6);
+    const fu = new Float64Array(6), fv = new Float64Array(6);
+    const lim = Math.min(bn, M); let n = 0;
+    for (let k = 0; k < lim; k++) {
+      if (bt[k] < simT - WIN) continue;
+      n++;
+      const sx = Math.sin(bx[k]), cx = Math.cos(bx[k]), sy = Math.sin(by[k]), cy = Math.cos(by[k]);
+      fu[0] = 1; fu[1] = 0; fu[2] = sx * cy; fu[3] = -cx * sy; fu[4] = -sx * sy; fu[5] = cx * cy;
+      fv[0] = 0; fv[1] = 1; fv[2] = -cx * sy; fv[3] = sx * cy; fv[4] = -cx * cy; fv[5] = sx * sy;
+      for (let i = 0; i < 6; i++) { for (let j = 0; j < 6; j++) A[i][j] += fu[i] * fu[j] + fv[i] * fv[j]; b[i] += fu[i] * bu[k] + fv[i] * bv[k]; }
+    }
+    rowsUsed = n;
+    if (fracPct === 0 || n < 12) { tgt.om = PRIOR_OM.slice(); tgt.a = [0, 0, 0, 0]; return; }
+    for (let i = 2; i < 6; i++) A[i][i] += 0.5; // Sobolev-like ridge on rotational modes
+    const s = gsolve(A, b);
+    tgt.om = [s[0], s[1]]; tgt.a = [s[2], s[3], s[4], s[5]];
+  }
+  function step(dt) {
+    const s = Math.sqrt(2 * D * dt);
+    for (let i = 0; i < N; i++) {
+      const [u, v] = vel(x[i], y[i], OM, A_TRUE);
+      x[i] = wrap(x[i] + u * dt + s * randn()); y[i] = wrap(y[i] + v * dt + s * randn());
+    }
+    simT += dt; obsT += dt;
+    if (obsT >= DELTA) {
+      obsT -= DELTA;
+      for (let i = 0; i < N; i++) {
+        if (!tracked[i]) continue;
+        const nx = wrap(x[i] + SIG * randn()), ny = wrap(y[i] + SIG * randn());
+        if (has[i]) {
+          const dx = wdiff(nx - ox[i]), dy = wdiff(ny - oy[i]);
+          bx[bh] = wrap(ox[i] + dx / 2); by[bh] = wrap(oy[i] + dy / 2); bu[bh] = dx / DELTA; bv[bh] = dy / DELTA; bt[bh] = simT;
+          bh = (bh + 1) % M; bn++;
+        }
+        ox[i] = nx; oy[i] = ny; has[i] = 1;
+      }
+    }
+  }
+  function metrics() {
+    const a = A_TRUE, e = est.a;
+    let dot = 0, na = 0, ne = 0, da = 0;
+    for (let k = 0; k < 4; k++) { dot += a[k] * e[k]; na += a[k] * a[k]; ne += e[k] * e[k]; da += (a[k] - e[k]) ** 2; }
+    const cos = ne < 1e-8 ? 0 : dot / Math.sqrt(na * ne);
+    const rmse = Math.sqrt(0.5 * ((OM[0] - est.om[0]) ** 2 + (OM[1] - est.om[1]) ** 2) + 0.25 * da);
+    return { cos, rmse };
+  }
+  function draw() {
+    const S = Math.min(w, h), ox0 = (w - S) / 2, oy0 = (h - S) / 2, k = S / TAU;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(4,7,18,.6)"; ctx.fillRect(ox0, oy0, S, S);
+    if (showCurl) {
+      const G = 30, cmax = 2 * 0.75;
+      for (let a = 0; a < G; a++) for (let b = 0; b < G; b++) {
+        const c = curlAt((a + 0.5) / G * TAU, (b + 0.5) / G * TAU, est.a) / cmax;
+        const al = clamp(Math.abs(c), 0, 1) * 0.42;
+        ctx.fillStyle = c > 0 ? `rgba(46,242,201,${al})` : `rgba(255,79,216,${al})`;
+        ctx.fillRect(ox0 + a / G * S, oy0 + S - (b + 1) / G * S, S / G + 0.6, S / G + 0.6);
+      }
+    }
+    ctx.strokeStyle = "rgba(140,170,255,.07)"; ctx.lineWidth = 1; ctx.beginPath();
+    for (let g = 1; g < 8; g++) { const p = g / 8 * S; ctx.moveTo(ox0 + p, oy0); ctx.lineTo(ox0 + p, oy0 + S); ctx.moveTo(ox0, oy0 + p); ctx.lineTo(ox0 + S, oy0 + p); }
+    ctx.stroke();
+    const G = 10, sc = S / G * 0.5;
+    if (showTrue) {
+      ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.2; ctx.beginPath();
+      for (let a = 0; a < G; a++) for (let b = 0; b < G; b++) {
+        const px = (a + 0.5) / G * TAU, py = (b + 0.5) / G * TAU, [u, v] = vel(px, py, OM, A_TRUE);
+        arrow(ctx, ox0 + px * k, oy0 + S - py * k, u * sc, -v * sc, 4);
+      }
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#2ef2c9"; ctx.lineWidth = 2.2; ctx.shadowColor = "#2ef2c9"; ctx.shadowBlur = 10; ctx.beginPath();
+    for (let a = 0; a < G; a++) for (let b = 0; b < G; b++) {
+      const px = (a + 0.5) / G * TAU, py = (b + 0.5) / G * TAU, [u, v] = vel(px, py, est.om, est.a);
+      arrow(ctx, ox0 + px * k, oy0 + S - py * k, u * sc, -v * sc, 5);
+    }
+    ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(170,185,235,.35)";
+    for (let i = 0; i < N; i++) if (!tracked[i]) { ctx.beginPath(); ctx.arc(ox0 + x[i] * k, oy0 + S - y[i] * k, 1.4, 0, TAU); ctx.fill(); }
+    ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "#ff8a3d"; ctx.lineWidth = 1.5; ctx.shadowColor = "#ff8a3d"; ctx.shadowBlur = 8;
+    for (let i = 0; i < N; i++) {
+      if (!tracked[i]) continue;
+      ctx.globalAlpha = 0.7; ctx.beginPath(); let px = 0, py = 0;
+      for (let q = 1; q <= H; q++) {
+        const j = (hp + q) % H, X = hx[i * H + j], Y = hy[i * H + j];
+        if (q === 1 || Math.abs(X - px) > Math.PI || Math.abs(Y - py) > Math.PI) ctx.moveTo(ox0 + X * k, oy0 + S - Y * k); else ctx.lineTo(ox0 + X * k, oy0 + S - Y * k);
+        px = X; py = Y;
+      }
+      ctx.stroke(); ctx.globalAlpha = 1; ctx.fillStyle = "#ffd2a8";
+      ctx.beginPath(); ctx.arc(ox0 + x[i] * k, oy0 + S - y[i] * k, 2.6, 0, TAU); ctx.fill();
+    }
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    ctx.font = "600 12px ui-sans-serif,system-ui"; ctx.fillStyle = "#93a0c4";
+    ctx.fillText("θc →", ox0 + S - 40, oy0 + S - 10);
+    ctx.save(); ctx.translate(ox0 + 16, oy0 + 52); ctx.rotate(-Math.PI / 2); ctx.fillText("θr →", 0, 0); ctx.restore();
+    if (fracPct === 0) {
+      ctx.fillStyle = "rgba(5,8,20,.72)"; ctx.fillRect(ox0 + S / 2 - 190, oy0 + 16, 380, 46);
+      ctx.strokeStyle = "rgba(255,138,61,.6)"; ctx.strokeRect(ox0 + S / 2 - 190, oy0 + 16, 380, 46);
+      ctx.fillStyle = "#ffb070"; ctx.textAlign = "center"; ctx.font = "700 13px ui-sans-serif,system-ui";
+      ctx.fillText("Snapshot-only: the minimum-energy fit picks NO rotation", ox0 + S / 2, oy0 + 36);
+      ctx.fillStyle = "#93a0c4"; ctx.font = "600 11.5px ui-sans-serif,system-ui";
+      ctx.fillText("Drag the slider right to start pairing cells", ox0 + S / 2, oy0 + 53);
+      ctx.textAlign = "left";
+    }
+  }
+  function drawSpark() {
+    const { ctx: c, w: W, h: Hh } = sp;
+    c.clearRect(0, 0, W, Hh);
+    c.strokeStyle = "rgba(255,255,255,.12)"; c.setLineDash([3, 4]); c.beginPath();
+    for (const v of [0, 0.5, 1]) { const yy = Hh - 6 - v * (Hh - 12); c.moveTo(0, yy); c.lineTo(W, yy); }
+    c.stroke(); c.setLineDash([]);
+    if (curlHist.length < 2) return;
+    const grd = c.createLinearGradient(0, 0, W, 0); grd.addColorStop(0, "#5b8cff"); grd.addColorStop(1, "#2ef2c9");
+    c.strokeStyle = grd; c.lineWidth = 2; c.beginPath();
+    curlHist.forEach((v, i) => { const xx = i / 239 * W, yy = Hh - 6 - clamp(v, -0.2, 1) * (Hh - 12); i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); });
+    c.stroke();
+  }
+  // coefficient bars
+  const names = ["sin θc sin θr", "cos θc cos θr", "sin θc cos θr", "cos θc sin θr"];
+  $("#coefBox").innerHTML = `<div style="font-size:13px;font-weight:800;margin-bottom:4px">Stream-function modes ψ<sub>k</sub> <span class="mini">(white = truth, teal = estimate)</span></div>` +
+    names.map((n, i) => `<div class="row"><span>${n}</span><div class="trk"><div class="mid"></div><div class="est" id="ce${i}"></div><div class="tru" style="left:${50 + A_TRUE[i] / 0.8 * 50}%"></div></div></div>`).join("");
+  function updCoef() {
+    est.a.forEach((v, i) => {
+      const p = clamp(v / 0.8, -1, 1) * 50, el = $("#ce" + i);
+      el.style.left = (p >= 0 ? 50 : 50 + p) + "%"; el.style.width = Math.abs(p) + "%";
+    });
+  }
+  // paper bars
+  const PB = [["Snapshot only (USB-Renewal)", 0.28, "#ff5468"], ["+ 5% paired tracks", 0.67, "#ff8a3d"], ["+ 100% paired tracks", 0.95, "#ffd54a"],
+              ["Classical SFI (matched)", 0.927, "#5b8cff"], ["Renewal-SFI", 0.958, "#2ef2c9"]];
+  $("#paperBars").innerHTML = PB.map(([n, v, c]) => `<div class="pb"><span>${n}</span><div class="t"><div class="f" data-w="${v * 100}" style="background:linear-gradient(90deg,${c}88,${c});box-shadow:0 0 12px ${c}66"></div></div><b>${v.toFixed(v === 0.927 || v === 0.958 ? 3 : 2)}</b></div>`).join("");
+  let barsShown = false;
+
+  function frameFn(dt) {
+    const simDt = Math.min(dt, 0.05) * 1.2; let left = simDt;
+    while (left > 1e-6) { const d = Math.min(0.02, left); step(d); left -= d; }
+    hp = (hp + 1) % H;
+    for (let i = 0; i < N; i++) if (tracked[i]) { hx[i * H + hp] = x[i]; hy[i * H + hp] = y[i]; }
+    solveT += dt; if (solveT > 0.2) { solveT = 0; solve(); }
+    const f = Math.min(1, dt * 5);
+    for (let q = 0; q < 2; q++) est.om[q] += (tgt.om[q] - est.om[q]) * f;
+    for (let q = 0; q < 4; q++) est.a[q] += (tgt.a[q] - est.a[q]) * f;
+    draw();
+    if (++frame % 6 === 0) {
+      const { cos, rmse } = metrics();
+      curlHist.push(cos); if (curlHist.length > 240) curlHist.shift();
+      drawSpark(); updCoef();
+      $("#curlBig").textContent = cos.toFixed(2);
+      $("#kTracked").textContent = `${Math.round(N * fracPct / 100)} / ${N}`;
+      $("#kRows").textContent = rowsUsed.toLocaleString();
+      $("#kRmse").textContent = rmse.toFixed(3);
+      $("#kStatus").textContent = fracPct === 0 ? "snapshot-only, curl blind" : rowsUsed < 60 ? "collecting increments…" : cos > 0.9 ? "circulation recovered ✓" : "sharpening…";
+    }
+    if (!barsShown) { barsShown = true; setTimeout(() => document.querySelectorAll("#paperBars .f").forEach(el => el.style.width = el.dataset.w + "%"), 200); }
+  }
+  $("#frac").addEventListener("input", e => setFrac(FR[+e.target.value]));
+  $("#showTrue").addEventListener("click", e => { showTrue = !showTrue; e.target.classList.toggle("on", showTrue); });
+  $("#showCurl").addEventListener("click", e => { showCurl = !showCurl; e.target.classList.toggle("on", showCurl); });
+  $("#resetPair").addEventListener("click", () => { setFrac(fracPct); est.a = [0, 0, 0, 0]; est.om = PRIOR_OM.slice(); tgt.a = [0, 0, 0, 0]; tgt.om = PRIOR_OM.slice(); });
+  setFrac(5);
+  return { resize, frame: frameFn, el: $("#pairing") };
+})();
+
+/* ============================== 4. PIPELINE ============================== */
+(() => {
+  const S = [
+    ["✂", "Stratify noise & diffusion", "A tracking window that crosses mitosis contains an inheritance jump, not diffusion. Renewal-SFI drops division-crossing windows before fitting sensor noise σ and diffusivity D with a 3-parameter non-negative least-squares fit on multi-lag residual variances.", "−69%", "noise error (cell cycle)", "#2ef2c9"],
+    ["∫", "Weak renewal balance", "14 smooth test functions turn the birth–division population balance into linear constraints Mw = r: global exit flux, circadian boundary harmonics, interior divergence modes, and exit-flux modulation. No noisy histogram is ever differentiated twice. Frames are weighted by 2^N(t) to undo single-daughter sampling bias.", "14", "explicit weak-balance rows", "#5b8cff"],
+    ["Σ", "Velocity system", "Centered multi-lag circular velocities (lags 1, 2, 3) on division-free windows are regressed onto a 26-parameter order-2 Fourier basis. Inverse-density weights W keep phase-locked ridges from drowning out sparse regions, and an Itô score term D∂log p corrects the drift.", "26", "Fourier parameters", "#8b7bff"],
+    ["α", "Cross-validate the penalty", "2-fold cross-validation over cells chooses the weak-balance penalty α from {0, 0.05, 0.15, 0.4, 0.8, 1.6}. This is Proposition 1's bias–variance trade-off made automatic: too large an α amplifies noise in the estimated density and growth.", "61/64", "cases pick α ∈ {0.4, 0.8}", "#ff4fd8"],
+    ["⛓", "Select coupling support", "Two disjoint 8-parameter blocks (clock→cycle and cycle→clock) are tested with bootstrap-covariance Wald F-tests under sequential Holm–Bonferroni control. The model is refit on the selected support only, which gives direction-specific coupling with family-wise error control.", "0/16", "false positives on nulls", "#ff8a3d"],
+    ["◎", "Forecast & calibrate", "Forward population-balance forecasts of a phase reset, a cell-cycle arrest, and a period shift; a finite ensemble with Itô-consistent phase warps; and Mondrian split-conformal intervals stratified by the fitted coupling label Ŝ.", "92.0%", "out-of-sample coverage", "#ffd54a"],
+  ];
+  const pipe = $("#pipe"), card = $("#stepCard");
+  let cur = 0, auto = true, timer = 0;
+  pipe.innerHTML = S.map((s, i) => `<div class="step" data-i="${i}"><div class="ico">${s[0]}</div><div class="lbl">${i + 1}. ${s[1]}</div></div>`).join("");
+  function show(i) {
+    cur = i;
+    pipe.querySelectorAll(".step").forEach((el, j) => el.classList.toggle("on", j === i));
+    const s = S[i];
+    card.innerHTML = `<div class="num fade" style="color:${s[5]};text-shadow:0 0 30px ${s[5]}88">${i + 1}</div>
+      <div class="fade"><h3 style="font-size:20px">${s[1]}</h3><p>${s[2]}</p></div>
+      <div class="stat fade"><div class="v" style="color:${s[5]}">${s[3]}</div><div class="k">${s[4]}</div></div>`;
+  }
+  pipe.addEventListener("click", e => { const st = e.target.closest(".step"); if (!st) return; auto = false; show(+st.dataset.i); });
+  setInterval(() => { if (auto) show((cur + 1) % S.length); }, 4200);
+  show(0);
+})();
+
+/* ============================== 5. INTERVALS ============================== */
+const cal = (() => {
+  const cv = $("#calCv"); let ctx, w, h;
+  const ST = [
+    { cov: 90.6, nullHits: 0, width: 0.599, hw: 0.045, note: "Marginal looks fine on average (90.6%), but it over-covers coupled regimes (94.7%) and misses arrest locking in all 16 uncoupled nulls (78.5% null coverage)." },
+    { cov: 91.0, nullHits: 12, width: 0.531, hw: 0.085, note: "Calibrating separately within each fitted coupling class Ŝ × readout r rescues 12 of the 16 null arrest-locking intervals." },
+    { cov: 92.0, nullHits: 15, width: 0.453, hw: 0.075, note: "Adding the intervention u gives balanced conditional coverage: 91.2% coupled and 94.4% null (15/16 arrest locking), with 24% narrower overall intervals." },
+  ];
+  const n = 16, rng = mulberry32(11);
+  const truth = Array.from({ length: n }, () => 0.32 + rng() * 0.36);
+  const jit = Array.from({ length: n }, () => rng()), sgn = Array.from({ length: n }, () => (rng() < 0.5 ? -1 : 1));
+  const missOrder = [3, 9, 13, 6]; // state 1 misses these 4; state 2 misses only the first
+  const targets = ST.map((s, si) => truth.map((t, i) => {
+    const hw = s.hw * (0.75 + 0.5 * jit[i]);
+    let miss = si === 0 ? true : si === 1 ? missOrder.includes(i) : i === missOrder[0];
+    const c = miss ? t + (si === 0 ? 1 : sgn[i]) * (hw + 0.03 + 0.04 * jit[i]) : t + (jit[i] - 0.5) * hw * 0.9;
+    return { c, hw, miss };
+  }));
+  const curS = targets[0].map(o => ({ c: o.c, hw: o.hw, hit: o.miss ? 0 : 1 }));
+  let state = 0;
+  function resize() { ({ ctx, w, h } = setupCanvas(cv)); }
+  function setState(s) {
+    state = s; const S = ST[s];
+    $("#gCov").textContent = S.cov.toFixed(1) + "%";
+    $("#gCovF").style.width = ((S.cov - 80) / 20 * 100) + "%";
+    $("#gCovF").style.background = "linear-gradient(90deg,#5b8cff,#2ef2c9)";
+    $("#gNull").textContent = S.nullHits + " / 16";
+    $("#gNullF").style.width = (S.nullHits / 16 * 100) + "%";
+    $("#gNullF").style.background = S.nullHits < 8 ? "linear-gradient(90deg,#ff5468,#ff8a3d)" : "linear-gradient(90deg,#2ef2c9,#3ef08a)";
+    $("#gW").textContent = S.width.toFixed(3);
+    $("#gWF").style.width = (S.width / 0.7 * 100) + "%";
+    $("#gWF").style.background = "linear-gradient(90deg,#ff4fd8,#5b8cff)";
+    $("#calNote").textContent = S.note;
+  }
+  function frameFn(dt) {
+    const f = Math.min(1, dt * 4);
+    targets[state].forEach((t, i) => { const c = curS[i]; c.c += (t.c - c.c) * f; c.hw += (t.hw - c.hw) * f; c.hit += ((t.miss ? 0 : 1) - c.hit) * f; });
+    ctx.clearRect(0, 0, w, h);
+    const L = 46, R = 18, T = 42, B = 40, pw = w - L - R, ph = h - T - B;
+    const Y = v => T + (1 - (v - 0.1) / 0.8) * ph;
+    ctx.fillStyle = "rgba(4,7,18,.5)"; ctx.fillRect(L, T, pw, ph);
+    ctx.strokeStyle = "rgba(140,170,255,.08)"; ctx.beginPath();
+    for (let g = 0; g <= 4; g++) { const yy = T + g / 4 * ph; ctx.moveTo(L, yy); ctx.lineTo(L + pw, yy); } ctx.stroke();
+    ctx.fillStyle = "#93a0c4"; ctx.font = "700 12.5px ui-sans-serif,system-ui";
+    ctx.fillText("16 uncoupled (growth-null) cases · 48 h arrest · locking readout", L, 24);
+    ctx.font = "600 11px ui-sans-serif,system-ui"; ctx.textAlign = "center";
+    const cw = pw / n;
+    curS.forEach((c, i) => {
+      const xx = L + (i + 0.5) * cw, hit = c.hit;
+      const col = `rgb(${(255 - 193 * hit) | 0},${(84 + 156 * hit) | 0},${(104 + 34 * hit) | 0})`;
+      const y0 = Y(c.c + c.hw), y1 = Y(c.c - c.hw), bw = Math.min(18, cw * 0.46);
+      ctx.shadowColor = col; ctx.shadowBlur = 12; ctx.fillStyle = col.replace("rgb", "rgba").replace(")", ",.28)");
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(xx - bw / 2, y0, bw, y1 - y0, 5) : ctx.rect(xx - bw / 2, y0, bw, y1 - y0); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      const ty = Y(truth[i]); ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.moveTo(xx, ty - 6); ctx.lineTo(xx + 6, ty); ctx.lineTo(xx, ty + 6); ctx.lineTo(xx - 6, ty); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#5f6b8f"; ctx.fillText(i + 1, xx, h - B + 18);
+    });
+    ctx.textAlign = "left"; ctx.fillStyle = "#93a0c4";
+    ctx.fillText("◆ truth   ▮ interval (green = covers, red = misses)", L, h - 8);
+    const hits = targets[state].filter(t => !t.miss).length;
+    ctx.textAlign = "right"; ctx.font = "800 14px ui-sans-serif,system-ui";
+    ctx.fillStyle = hits < 8 ? "#ff5468" : "#3ef08a"; ctx.fillText(`${hits}/16 covered`, w - R, 24); ctx.textAlign = "left";
+  }
+  document.querySelectorAll("#calMode button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#calMode button").forEach(x => x.classList.remove("on")); b.classList.add("on"); setState(+b.dataset.s);
+  }));
+  setState(0);
+  return { resize, frame: frameFn, el: cv };
+})();
+
+/* ============================== 6. RESULTS ============================== */
+(() => {
+  const cards = document.querySelectorAll(".card .v");
+  let done = false;
+  function run() {
+    if (done) return; done = true;
+    const t0 = performance.now();
+    (function tick(now) {
+      const p = Math.min(1, (now - t0) / 1600), e = 1 - Math.pow(1 - p, 3);
+      cards.forEach(el => {
+        const to = +el.dataset.to, dec = +(el.dataset.dec || 0);
+        el.textContent = (el.dataset.pre || "") + (to * e).toFixed(dec) + (el.dataset.suf || "");
+      });
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+  cards.forEach(el => {
+    const to = +el.dataset.to, dec = +(el.dataset.dec || 0);
+    el.textContent = (el.dataset.pre || "") + to.toFixed(dec) + (el.dataset.suf || "");
+  });
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => e.isIntersecting && run()), { threshold: 0.3 }).observe($("#results"));
+  else run();
+  // revision chart
+  const svg = $("#revChart"), V = [1, 4, 6, 6, 6, 7], L = ["v1", "v2", "v3", "v4", "v5", "v6"];
+  let s = `<defs><linearGradient id="gb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#2ef2c9"/></linearGradient>
+    <linearGradient id="gg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#ffd54a"/></linearGradient>
+    <filter id="gl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  for (let g = 0; g <= 7; g++) { const y = 190 - g / 7 * 165; s += `<line x1="34" x2="510" y1="${y}" y2="${y}" stroke="rgba(140,170,255,${g === 7 ? .35 : .08})" ${g === 7 ? 'stroke-dasharray="4 4"' : ""}/>`; if (g % 7 === 0 || g === 4) s += `<text x="26" y="${y + 4}" fill="#5f6b8f" font-size="11" text-anchor="end">${g}</text>`; }
+  V.forEach((v, i) => {
+    const bw = 52, x = 54 + i * 76, hgt = v / 7 * 165, y = 190 - hgt, last = i === 5;
+    s += `<rect x="${x}" y="${y}" width="${bw}" height="${hgt}" rx="8" fill="url(#${last ? "gg" : "gb"})" opacity="${last ? 1 : .75}" ${last ? 'filter="url(#gl)"' : ""}>
+      <animate attributeName="height" from="0" to="${hgt}" dur="1.2s" begin="${i * 0.12}s" fill="freeze"/><animate attributeName="y" from="190" to="${y}" dur="1.2s" begin="${i * 0.12}s" fill="freeze"/></rect>
+      <text x="${x + bw / 2}" y="${y - 8}" fill="${last ? "#ffd54a" : "#e7ecff"}" font-size="${last ? 15 : 13}" font-weight="800" text-anchor="middle">${v}/7</text>
+      <text x="${x + bw / 2}" y="210" fill="#93a0c4" font-size="12" font-weight="700" text-anchor="middle">${L[i]}</text>`;
+  });
+  s += `<text x="510" y="20" fill="#ffd54a" font-size="11.5" font-weight="700" text-anchor="end">v6: human-first rewrite flips Writing Clarity → +1</text>`;
+  svg.innerHTML = s;
+})();
+
+/* ============================== main loop ============================== */
+register(torus, torus.el); register(whirl, whirl.el); register(pair, pair.el); register(cal, cal.el);
+function resizeAll() { modules.forEach(m => m.resize()); }
+resizeAll();
+// Warm up every simulation so trails, density maps, curl estimates, and HUD readouts are vivid immediately
+for (let w = 0; w < 36; w++) {
+  for (const m of modules) m.frame(0.05);
+}
+document.querySelectorAll("#paperBars .f").forEach(el => el.style.width = el.dataset.w + "%");
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(resizeAll, 120); });
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (const m of modules) if (m.visible) m.frame(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
