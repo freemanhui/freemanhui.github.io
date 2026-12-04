@@ -7,7 +7,7 @@
 <meta name="description" content="Freeman Hui (許紹農) — AI Director at the South China Morning Post and independent researcher working on rigorous measurement of representations in neural and biological systems. NeurReps 2026 poster #46; RECOMB 2027 submission; C. elegans virtual-cell programme.">
 <style>
   :root{
-    --navy:#1b2f4a; --teal:#0e7c7b; --blue:#2a6fb5; --orange:#e07b2a;
+    --navy:#1b2f4a; --teal:#0e7c7b; --blue:#2a6fb5; --orange:#e07b2a; --purple:#7c3aed;
     --ink:#1f2937; --grey:#6b7280; --bg1:#f2f5fa; --bg3:#eef6f5; --line:#d7dee8;
   }
   *{box-sizing:border-box}
@@ -26,9 +26,9 @@
   .strip{background:var(--teal);color:#fff;text-align:center;padding:9px 14px;font-size:14.5px}
   h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);border-bottom:2px solid var(--line);padding-bottom:6px;margin:34px 0 14px}
   .card{background:var(--bg1);border-radius:10px;padding:16px 18px 12px;margin:0 0 14px;border-left:5px solid var(--teal)}
-  .card.b2{border-left-color:var(--blue)} .card.b3{border-left-color:var(--orange)}
+  .card.b2{border-left-color:var(--blue)} .card.b3{border-left-color:var(--orange)} .card.b4{border-left-color:var(--purple)}
   .card .venue{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--teal);text-transform:uppercase}
-  .card.b2 .venue{color:var(--blue)} .card.b3 .venue{color:var(--orange)}
+  .card.b2 .venue{color:var(--blue)} .card.b3 .venue{color:var(--orange)} .card.b4 .venue{color:var(--purple)}
   .card h3{margin:3px 0 8px;font-size:19px;color:var(--navy)}
   .card p{margin:0 0 8px;font-size:15px}
   .links{font-size:14px;margin-top:2px}
@@ -75,6 +75,13 @@
     <h3>Three guards for subspace claims: chance, stability and metric</h3>
     <p>Do evoked neural population patterns live inside the spontaneous-activity subspace? Classics said yes; modern large-scale recordings say near-orthogonal. I show the field’s standard “containment” number is not one well-posed quantity, and decompose the disagreement under three guards: <b>excess over an explicit rotation null</b> (a random <i>k</i>-dim subspace already captures <i>k/n</i> — a 10–30-point floor at classic scales), a <b>boundary-gap conditioning screen</b> (median gaps fall below 1.05 beyond <i>k</i> ≈ 3–5, while published work uses <i>k</i> = 10–128), and a <b>declared metric</b> (rate normalisation moves hippocampal cross-state excess from 0.32–0.61 to 0.02–0.19). Data: 60 Neuropixels populations, ~10k-neuron two-photon V1, monkey DMFC, HD thalamus, hippocampal CA1; measures ship with a 15-test known-answer battery.</p>
     <p class="links"><a href="https://openreview.net/pdf?id=6IAJptXDrs">Paper (OpenReview PDF)</a></p>
+  </div>
+
+  <div class="card b4">
+    <div class="venue">TMLR · Submitted December 2026</div>
+    <h3>Drift Estimation and Intervention Sensitivity in Proliferating Cell Populations</h3>
+    <p>Inferring single-cell dynamics from proliferating populations has a fundamental identifiability gap: stationary snapshots pin down density divergence and birth fluxes, but leave rotational (divergence-free) currents undetermined. I prove a weak birth–renewal balance on the cell-cycle × circadian phase torus, and show short paired trajectory increments eliminate this rotational nullspace, with an explicit finite-sample stability bound. The resulting estimator, <b>Renewal-SFI</b> — fast, CPU-only — beats matched classical and snapshot-only baselines across a 64-case benchmark of held-out interventions: <b>92.0% out-of-sample coverage at 24% narrower intervals</b>, 1.9 s per point fit; pairing just <b>5% of cells</b> already unlocks rotational dynamics and halves coupling-direction error, where snapshot-only methods fail even with oracle diffusivity (curl cosine ≤ 0.28). A zero-leakage study on live-cell U2OS trajectories pins down why 20-hour prefixes carry too little individual-period signal for positive 24-hour single-cell R².</p>
+    <p class="links"><a href="renewal-sfi.html">Interactive explainer</a></p>
   </div>
 
   <div class="card b2">
